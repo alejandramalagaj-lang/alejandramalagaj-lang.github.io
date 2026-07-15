@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Qori Atelier — Casa de Alpaca</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --espresso:#221B15;
+  --espresso-2:#2C231B;
+  --ivory:#F6F1E7;
+  --cream:#FBF8F2;
+  --gold:#B08D57;
+  --gold-light:#D8BE8C;
+  --fawn:#A67C52;
+  --wine:#5C2A32;
+  --ink:#2A2118;
+  --line:#E1D6BF;
+  --line-dark:rgba(216,190,140,0.28);
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+}
+
+h1,h2,h3,.display{ font-family:'Cormorant Garamond',serif; letter-spacing:0.01em; }
+.mono{ font-family:'IBM Plex Mono',monospace; }
+.eyebrow{ font-size:11px; text-transform:uppercase; letter-spacing:.22em; font-weight:500; }
+
+/* thread divider — signature element */
+.thread{
+  height:1px; width:100%;
+  background:linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold-light) 50%, var(--gold) 80%, transparent);
+  margin:10px 0 0 0;
+}
+
+/* ---------------- TOPBAR ---------------- */
+.topbar{
+  background:var(--espresso);
+  color:var(--ivory);
+  padding:22px 32px 18px 32px;
+  border-bottom:1px solid var(--line-dark);
+}
+.topbar-inner{
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+}
+.brand{ display:flex; flex-direction:column; gap:2px; }
+.brand .display{ font-size:30px; font-weight:600; letter-spacing:.06em; color:var(--cream); }
+.brand .tag{ font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold-light); }
+
+.seal{
+  display:flex; align-items:center; gap:8px;
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-light);
+  border:1px solid var(--line-dark); border-radius:999px; padding:6px 14px;
+}
+.seal .dot{ width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 3px rgba(176,141,87,0.25); }
+
+.switch-wrap{ display:flex; align-items:center; gap:12px; }
+.switch-label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8C7F68; transition:color .15s; }
+.switch-label.active{ color:var(--gold-light); }
+.breaker{
+  position:relative; width:52px; height:26px; border-radius:999px;
+  background:var(--espresso-2); border:1px solid var(--line-dark); cursor:pointer; flex-shrink:0;
+}
+.breaker::after{
+  content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%;
+  background:var(--gold); transition:transform .18s ease;
+}
+.breaker.admin::after{ transform:translateX(26px); background:var(--wine); }
+
+/* ---------------- LAYOUT ---------------- */
+.view{ display:none; padding:40px 32px; max-width:1180px; margin:0 auto; }
+.view.active{ display:block; }
+
+.section-title{ margin-bottom:22px; }
+.section-title h2{ font-size:28px; margin:0 0 4px 0; font-weight:600; }
+.section-title .count{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8C7F68; }
+
+/* ---------------- CLIENTE ---------------- */
+.store-grid{ display:grid; grid-template-columns:1fr 360px; gap:34px; align-items:start; }
+@media (max-width:860px){ .store-grid{ grid-template-columns:1fr; } }
+
+.products{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:22px; }
+.product-card{
+  background:var(--cream); border:1px solid var(--line); border-radius:2px; padding:22px 20px;
+  display:flex; flex-direction:column; gap:8px; position:relative; transition:border-color .2s ease;
+}
+.product-card:hover{ border-color:var(--gold); }
+.product-index{ font-size:10px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; }
+.product-name{ font-family:'Cormorant Garamond',serif; font-size:21px; font-weight:600; margin-top:2px; }
+.product-material{ font-size:11px; color:#8C7F68; letter-spacing:.03em; }
+.product-price{ font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--wine); margin-top:6px; }
+.product-stock{ font-size:10px; letter-spacing:.05em; color:#A6976F; text-transform:uppercase; }
+
+.btn{
+  border:1px solid var(--ink); background:transparent; color:var(--ink);
+  border-radius:0; padding:10px 16px; font-family:'Jost',sans-serif; font-weight:500; font-size:11px;
+  letter-spacing:.14em; text-transform:uppercase; cursor:pointer; transition:all .18s ease;
+}
+.btn:hover{ background:var(--ink); color:var(--cream); }
+.btn:active{ transform:scale(0.98); }
+.btn:disabled{ opacity:.35; cursor:not-allowed; }
+.btn-sm{ padding:8px 12px; font-size:10px; }
+.btn-gold{ border-color:var(--gold); color:var(--gold); }
+.btn-gold:hover{ background:var(--gold); color:var(--espresso); }
+.btn-wine{ border-color:var(--wine); color:var(--wine); }
+.btn-wine:hover{ background:var(--wine); color:var(--cream); }
+.btn-quiet{ border-color:var(--line); color:#8C7F68; }
+.btn-quiet:hover{ background:var(--line); color:var(--ink); }
+.btn-full{ width:100%; }
+
+.cart-panel{
+  background:var(--cream); border:1px solid var(--line); padding:26px 24px; position:sticky; top:20px;
+}
+.cart-panel h3{ margin:0 0 4px 0; font-size:22px; }
+.cart-item{
+  display:flex; justify-content:space-between; align-items:center; font-size:12.5px;
+  padding:10px 0; border-bottom:1px solid var(--line);
+}
+.cart-empty{ font-size:12.5px; color:#A6976F; padding:14px 0; font-style:italic; }
+.cart-total{ display:flex; justify-content:space-between; margin-top:14px; padding-top:14px; border-top:1px solid var(--ink); font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; }
+
+.field{ margin-bottom:14px; }
+.field label{ font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:#8C7F68; display:block; margin-bottom:6px; }
+.field select, .field input{
+  width:100%; padding:10px 11px; border:1px solid var(--line); border-radius:0; background:#fff;
+  font-family:'Jost',sans-serif; font-size:13px; color:var(--ink);
+}
+.field select:focus, .field input:focus{ outline:1px solid var(--gold); border-color:var(--gold); }
+
+.scenario-box{ border-top:1px solid var(--line-dark); margin-top:18px; padding-top:18px; }
+.scenario-box h3{ font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:#8C7F68; margin:0 0 12px 0; font-family:'Jost',sans-serif; font-weight:500; }
+.scenario-btn{ width:100%; text-align:left; margin-bottom:9px; padding:12px 14px; }
+.scenario-btn small{ display:block; font-weight:300; letter-spacing:.02em; text-transform:none; opacity:.75; margin-top:3px; font-size:10.5px; }
+
+.testcards{ margin-top:14px; font-size:10.5px; color:#A6976F; line-height:1.7; letter-spacing:.02em; }
+.testcards .mono{ background:var(--ivory); padding:1px 6px; border:1px solid var(--line); }
+
+.toast{
+  position:fixed; bottom:26px; left:50%; transform:translateX(-50%);
+  background:var(--espresso); color:var(--cream); padding:13px 22px; border:1px solid var(--gold);
+  font-size:12.5px; letter-spacing:.02em; box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+  z-index:50; max-width:90vw; text-align:center;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(-4px); }
+
+/* ---------------- ADMIN ---------------- */
+.metrics-strip{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:34px; }
+@media (max-width:860px){ .metrics-strip{ grid-template-columns:repeat(2,1fr); } }
+.metric-card{
+  background:var(--espresso); color:var(--cream); border-radius:2px; padding:20px 20px 18px 20px;
+  border-top:2px solid var(--gold);
+}
+.metric-card .label{ font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--gold-light); }
+.metric-card .value{ font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:600; margin-top:8px; }
+.metric-card .formula{ font-size:9.5px; color:#8C7F68; margin-top:6px; font-family:'IBM Plex Mono',monospace; letter-spacing:.02em; }
+
+.orders-table{ width:100%; border-collapse:collapse; background:var(--cream); border:1px solid var(--line); }
+.orders-table th{
+  background:var(--ivory); text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.1em;
+  padding:12px 14px; color:#8C7F68; font-weight:500; border-bottom:1px solid var(--line);
+}
+.orders-table td{ padding:13px 14px; font-size:12.5px; border-top:1px solid var(--line); vertical-align:top; }
+.badge{ font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:4px 10px; border:1px solid currentColor; display:inline-block; }
+.badge-pendiente{ color:#8a6d1d; }
+.badge-preparado{ color:#4A6B4A; }
+.badge-enviado{ color:#2E7D5B; }
+.badge-rechazado{ color:var(--wine); }
+.badge-abandonado{ color:#8C7F68; }
+.badge-reembolsado{ color:#4A548C; }
+.order-actions{ display:flex; flex-wrap:wrap; gap:7px; }
+.order-note{ font-size:10.5px; color:#A6976F; margin-top:5px; }
+.guide-tag{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; background:var(--ivory); padding:2px 6px; border:1px solid var(--line); }
+
+.empty-state{
+  text-align:center; padding:60px 20px; color:#A6976F; font-size:14px; font-style:italic;
+  background:var(--cream); border:1px dashed var(--line);
+}
+
+.reset-row{ text-align:right; margin-top:28px; }
+.small-note{ font-size:10.5px; color:#A6976F; margin-top:8px; text-align:right; letter-spacing:.02em; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="display">QORI ATELIER</span>
+      <span class="tag">Casa de Alpaca</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+      <div class="switch-wrap">
+        <span class="switch-label active" id="lblCliente">Boutique</span>
+        <div class="breaker" id="breaker" onclick="toggleMode()"></div>
+        <span class="switch-label" id="lblAdmin">Atelier admin</span>
+      </div>
+    </div>
+  </div>
+  <div class="thread"></div>
+</div>
+
+<!-- ================= VISTA CLIENTE ================= -->
+<div class="view active" id="viewCliente">
+
+  <div class="section-title">
+    <h2>Colección piloto</h2>
+    <span class="count" id="visitCounter"></span>
+  </div>
+
+  <div class="store-grid">
+    <div class="products" id="productGrid"></div>
+
+    <div class="cart-panel">
+      <h3>Su selección</h3>
+      <div class="thread" style="margin-bottom:10px;"></div>
+      <div id="cartItems"></div>
+
+      <div class="field" style="margin-top:16px;">
+        <label>Equipo comprador</label>
+        <input type="text" id="buyerTeam" placeholder="ej. Equipo Andina">
+      </div>
+
+      <div class="field">
+        <label>Zona de entrega</label>
+        <select id="shippingZone">
+          <option value="10">Zona Local — S/ 10.00</option>
+          <option value="0">Retiro en boutique — S/ 0.00</option>
+        </select>
+      </div>
+
+      <div class="cart-total">
+        <span>Total</span>
+        <span class="mono" id="cartTotal">S/ 0.00</span>
+      </div>
+
+      <div class="scenario-box">
+        <h3>Simular pago — Paso 2.1</h3>
+        <button class="btn btn-gold scenario-btn" onclick="checkout('A')">
+          Escenario A — Pago aprobado
+          <small>Tarjeta de prueba que aprueba el pago</small>
+        </button>
+        <button class="btn btn-wine scenario-btn" onclick="checkout('B')">
+          Escenario B — Tarjeta rechazada
+          <small>Fondos insuficientes (simulado)</small>
+        </button>
+        <button class="btn btn-quiet scenario-btn" onclick="checkout('C')">
+          Escenario C — Abandonar carrito
+          <small>Se registra como carrito abandonado</small>
+        </button>
+        <div class="testcards">
+          Tarjetas ficticias de sandbox:<br>
+          Aprobada <span class="mono">•••• 0001</span> · Rechazada <span class="mono">•••• 0002</span>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn btn-quiet btn-full" onclick="simularVisita()">+ Simular nueva visita</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VISTA ADMIN ================= -->
+<div class="view" id="viewAdmin">
+
+  <div class="section-title">
+    <h2>Métricas clave · Fase 4</h2>
+  </div>
+  <div class="metrics-strip" id="metricsStrip"></div>
+
+  <div class="section-title">
+    <h2>Órdenes entrantes · Fase 2</h2>
+    <span class="count" id="orderCount"></span>
+  </div>
+  <div id="ordersWrap"></div>
+
+  <div class="reset-row">
+    <button class="btn btn-quiet btn-sm" onclick="resetSim()">↺ Reiniciar simulación</button>
+  </div>
+  <div class="small-note">El estado vive solo en esta sesión del navegador — recarga la página para iniciar un piloto nuevo.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- ESTADO ---------------- */
+const initialProducts = [
+  { id:'p1', name:'Poncho Baby Alpaca', material:'100% baby alpaca · hilado a mano', price:1290.00, stock:3 },
+  { id:'p2', name:'Chal de Alpaca Real', material:'Alpaca real · tejido de telar', price:890.00, stock:4 },
+  { id:'p3', name:'Chullo Bordado', material:'Alpaca fina · bordado artesanal', price:320.00, stock:5 },
+  { id:'p4', name:'Bufanda Suri', material:'Fibra suri · edición limitada', price:450.00, stock:4 },
+  { id:'p5', name:'Guantes tejidos a mano', material:'Alpaca fina · tejido a dos agujas', price:280.00, stock:5 },
+];
+
+let state = {
+  products: JSON.parse(JSON.stringify(initialProducts)),
+  cart: {},
+  orders: [],
+  visits: 1,
+  cartsCreated: 0,
+  orderSeq: 1,
+};
+
+function resetSim(){
+  state = {
+    products: JSON.parse(JSON.stringify(initialProducts)),
+    cart: {},
+    orders: [],
+    visits: 1,
+    cartsCreated: 0,
+    orderSeq: 1,
+  };
+  render();
+  showToast('Simulación reiniciada. Piloto nuevo listo para operar.');
+}
+
+function toggleMode(){
+  const breaker = document.getElementById('breaker');
+  const admin = document.getElementById('viewAdmin');
+  const cliente = document.getElementById('viewCliente');
+  const isAdmin = breaker.classList.toggle('admin');
+  document.getElementById('lblCliente').classList.toggle('active', !isAdmin);
+  document.getElementById('lblAdmin').classList.toggle('active', isAdmin);
+  admin.classList.toggle('active', isAdmin);
+  cliente.classList.toggle('active', !isAdmin);
+  if(isAdmin) renderAdmin();
+}
+
+function simularVisita(){
+  state.visits += 1;
+  render();
+  showToast('Nueva visita simulada. Tráfico: ' + state.visits);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+/* ---------------- CARRITO ---------------- */
+function addToCart(id){
+  const prod = state.products.find(p=>p.id===id);
+  if(!prod || prod.stock <= (state.cart[id]||0)) { showToast('Pieza agotada por el momento.'); return; }
+  state.cart[id] = (state.cart[id]||0) + 1;
+  render();
+}
+function removeFromCart(id){
+  if(!state.cart[id]) return;
+  state.cart[id] -= 1;
+  if(state.cart[id] <= 0) delete state.cart[id];
+  render();
+}
+
+function cartTotalValue(){
+  let sum = 0;
+  for(const id in state.cart){
+    const prod = state.products.find(p=>p.id===id);
+    sum += prod.price * state.cart[id];
+  }
+  return sum;
+}
+
+/* ---------------- CHECKOUT / ESCENARIOS ---------------- */
+function checkout(scenario){
+  const cartKeys = Object.keys(state.cart);
+  if(cartKeys.length === 0){ showToast('Agregue al menos una pieza antes de simular el pago.'); return; }
+
+  const buyerTeam = document.getElementById('buyerTeam').value.trim() || 'Equipo sin nombre';
+  const shippingCost = parseFloat(document.getElementById('shippingZone').value);
+  const shippingZone = shippingCost === 0 ? 'Retiro en boutique' : 'Zona Local';
+
+  const items = cartKeys.map(id=>{
+    const prod = state.products.find(p=>p.id===id);
+    return { id, name: prod.name, price: prod.price, qty: state.cart[id] };
+  });
+  const subtotal = items.reduce((s,it)=> s + it.price*it.qty, 0);
+  const total = subtotal + shippingCost;
+
+  state.cartsCreated += 1;
+
+  const order = {
+    id: 'ORD-' + String(state.orderSeq++).padStart(3,'0'),
+    scenario, buyerTeam, items, shippingZone, shippingCost, total,
+    status: scenario === 'A' ? 'Preparado' : scenario === 'B' ? 'Rechazado' : 'Abandonado',
+    failReason: scenario === 'B' ? 'Fondos insuficientes' : null,
+    reminderSent: false,
+    guideNumber: null,
+    timestamp: new Date().toLocaleString('es-PE', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}),
+  };
+
+  if(scenario === 'A'){
+    items.forEach(it=>{
+      const prod = state.products.find(p=>p.id===it.id);
+      prod.stock -= it.qty;
+    });
+  }
+
+  state.orders.push(order);
+  state.cart = {};
+
+  const msgs = {
+    A: '✓ Pago aprobado. Orden ' + order.id + ' creada — revísela en el atelier admin.',
+    B: '✗ Tarjeta rechazada (fondos insuficientes). Orden ' + order.id + ' registrada.',
+    C: '◦ Carrito abandonado en el último paso. Orden ' + order.id + ' pendiente de recuperación.',
+  };
+  render();
+  showToast(msgs[scenario]);
+}
+
+/* ---------------- ACCIONES ADMIN ---------------- */
+function avanzarEstado(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  if(order.status === 'Preparado'){
+    order.status = 'Enviado';
+    order.guideNumber = 'GR-' + Math.floor(100000 + Math.random()*899999);
+    showToast('Orden ' + order.id + ' enviada. Guía de remisión ' + order.guideNumber + ' generada.');
+  }
+  renderAdmin();
+}
+
+function reembolsar(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  order.items.forEach(it=>{
+    const prod = state.products.find(p=>p.id===it.id);
+    prod.stock += it.qty;
+  });
+  order.status = 'Reembolsado';
+  showToast('Reembolso total ejecutado para ' + order.id + '. Stock repuesto automáticamente.');
+  renderAdmin();
+}
+
+function enviarRecordatorio(orderId){
+  const order = state.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  order.reminderSent = true;
+  showToast('Mensaje de recuperación enviado a ' + order.buyerTeam + '.');
+  renderAdmin();
+}
+
+/* ---------------- RENDER ---------------- */
+function render(){
+  renderProducts();
+  renderCart();
+  renderAdmin();
+}
+
+function renderProducts(){
+  document.getElementById('visitCounter').textContent = 'Tráfico acumulado: ' + state.visits + ' visita(s)';
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = state.products.map((p,i)=>`
+    <div class="product-card">
+      <div class="product-index">Pieza N.º ${String(i+1).padStart(2,'0')}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-material">${p.material}</div>
+      <div class="product-price">S/ ${p.price.toFixed(2)}</div>
+      <div class="product-stock">${p.stock > 0 ? p.stock + ' piezas disponibles' : 'Edición agotada'}</div>
+      <button class="btn btn-gold btn-sm" style="margin-top:6px;" ${p.stock - (state.cart[p.id]||0) <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">Añadir a la selección</button>
+    </div>
+  `).join('');
+}
+
+function renderCart(){
+  const wrap = document.getElementById('cartItems');
+  const keys = Object.keys(state.cart);
+  if(keys.length === 0){
+    wrap.innerHTML = '<div class="cart-empty">Su selección está vacía por ahora.</div>';
+  } else {
+    wrap.innerHTML = keys.map(id=>{
+      const prod = state.products.find(p=>p.id===id);
+      const qty = state.cart[id];
+      return `<div class="cart-item">
+        <span>${prod.name} × ${qty}</span>
+        <span style="display:flex; align-items:center; gap:10px;">
+          <span class="mono">S/ ${(prod.price*qty).toFixed(2)}</span>
+          <button class="btn btn-quiet btn-sm" onclick="removeFromCart('${id}')">−</button>
+        </span>
+      </div>`;
+    }).join('');
+  }
+  const shippingCost = parseFloat(document.getElementById('shippingZone').value || 10);
+  document.getElementById('cartTotal').textContent = 'S/ ' + (cartTotalValue() + shippingCost).toFixed(2);
+}
+document.addEventListener('change', (e)=>{ if(e.target.id==='shippingZone') renderCart(); });
+
+function badgeClass(status){
+  return {
+    'Preparado':'badge-preparado', 'Enviado':'badge-enviado', 'Rechazado':'badge-rechazado',
+    'Abandonado':'badge-abandonado', 'Reembolsado':'badge-reembolsado', 'Pendiente':'badge-pendiente'
+  }[status] || 'badge-pendiente';
+}
+
+function renderAdmin(){
+  const visitas = state.visits;
+  const aprobados = state.orders.filter(o=> o.status==='Preparado' || o.status==='Enviado' || o.status==='Reembolsado');
+  const abandonados = state.orders.filter(o=> o.status==='Abandonado');
+  const carritosCreados = state.cartsCreated;
+  const facturacionAprobada = aprobados.reduce((s,o)=> s + o.total, 0);
+
+  const conversion = visitas > 0 ? (aprobados.length / visitas * 100) : 0;
+  const abandono = carritosCreados > 0 ? (abandonados.length / carritosCreados * 100) : 0;
+  const ticket = aprobados.length > 0 ? (facturacionAprobada / aprobados.length) : 0;
+
+  document.getElementById('metricsStrip').innerHTML = `
+    <div class="metric-card">
+      <div class="label">Tráfico</div>
+      <div class="value">${visitas}</div>
+      <div class="formula">visitas únicas registradas</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Tasa de conversión</div>
+      <div class="value">${conversion.toFixed(1)}%</div>
+      <div class="formula">aprobados / visitas × 100</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Tasa de abandono</div>
+      <div class="value">${abandono.toFixed(1)}%</div>
+      <div class="formula">abandonados / carritos × 100</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Ticket promedio</div>
+      <div class="value">S/ ${ticket.toFixed(2)}</div>
+      <div class="formula">facturación / pedidos aprobados</div>
+    </div>
+  `;
+
+  document.getElementById('orderCount').textContent = state.orders.length + ' orden(es)';
+  const wrap = document.getElementById('ordersWrap');
+
+  if(state.orders.length === 0){
+    wrap.innerHTML = '<div class="empty-state">Aún no hay órdenes. Cambie a la vista Boutique y simule un Escenario A, B o C.</div>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="orders-table">
+      <thead>
+        <tr><th>Orden</th><th>Equipo</th><th>Pieza(s)</th><th>Entrega</th><th>Total</th><th>Estado</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        ${state.orders.slice().reverse().map(o=>`
+          <tr>
+            <td class="mono">${o.id}<div class="order-note">${o.timestamp}</div></td>
+            <td>${o.buyerTeam}<div class="order-note">Escenario ${o.scenario}</div></td>
+            <td>${o.items.map(it=>`${it.qty}× ${it.name}`).join('<br>')}</td>
+            <td>${o.shippingZone}</td>
+            <td class="mono">S/ ${o.total.toFixed(2)}</td>
+            <td>
+              <span class="badge ${badgeClass(o.status)}">${o.status}</span>
+              ${o.failReason ? `<div class="order-note">Motivo: ${o.failReason}</div>` : ''}
+              ${o.guideNumber ? `<div class="order-note">Guía <span class="guide-tag">${o.guideNumber}</span></div>` : ''}
+              ${o.reminderSent ? `<div class="order-note">Recordatorio enviado ✓</div>` : ''}
+            </td>
+            <td>
+              <div class="order-actions">
+                ${o.status === 'Preparado' ? `<button class="btn btn-gold btn-sm" onclick="avanzarEstado('${o.id}')">Marcar enviado</button>` : ''}
+                ${o.status === 'Enviado' ? `<button class="btn btn-wine btn-sm" onclick="reembolsar('${o.id}')">Reembolso total</button>` : ''}
+                ${o.status === 'Abandonado' && !o.reminderSent ? `<button class="btn btn-gold btn-sm" onclick="enviarRecordatorio('${o.id}')">Enviar recordatorio</button>` : ''}
+                ${o.status === 'Rechazado' ? `<span class="order-note">Historial validado</span>` : ''}
+                ${o.status === 'Reembolsado' ? `<span class="order-note">Stock repuesto</span>` : ''}
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
